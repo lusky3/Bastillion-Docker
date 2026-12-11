@@ -117,7 +117,7 @@
         <dependency>
             <groupId>com.unboundid</groupId>
             <artifactId>unboundid-ldapsdk</artifactId>
-            <version>7.0.6</version>
+            <version>7.0.7</version>
             <scope>test</scope>
         </dependency>
         <!-- in-process SSH/SFTP server for exercising SSHUtil's connections end to end -->
@@ -145,7 +145,7 @@
         <dependency>
             <groupId>com.github.mwiede</groupId>
             <artifactId>jsch</artifactId>
-            <version>2.28.8</version>
+            <version>2.28.9</version>
         </dependency>
         <!-- jsch needs BouncyCastle at runtime for Ed25519/Ed448 key generation
              (com.jcraft.jsch.bc.KeyPairGenEdDSA); not a transitive dependency of jsch
@@ -206,12 +206,12 @@
         <dependency>
             <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-server</artifactId>
-            <version>12.1.15</version>
+            <version>12.1.16</version>
         </dependency>
         <dependency>
             <groupId>org.eclipse.jetty.ee10</groupId>
             <artifactId>jetty-ee10-webapp</artifactId>
-            <version>12.1.15</version>
+            <version>12.1.16</version>
         </dependency>
         <!-- JAAS LoginModule SPI (LdapLoginModule, AbstractLoginModule, ObjectCallback) used
              directly by ExternalAuthUtil - Jetty 12 dropped the standalone jetty-jaas
@@ -220,12 +220,12 @@
         <dependency>
             <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-security</artifactId>
-            <version>12.1.15</version>
+            <version>12.1.16</version>
         </dependency>
         <dependency>
             <groupId>org.eclipse.jetty.ee10.websocket</groupId>
             <artifactId>jetty-ee10-websocket-jakarta-server</artifactId>
-            <version>12.1.15</version>
+            <version>12.1.16</version>
         </dependency>
 
         <!-- Jakarta Servlet API (EE10 - jetty-ee10-webapp pulls this in transitively, but it's
