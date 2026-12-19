@@ -34,8 +34,7 @@ npm run test:ui
 
 - **Bastillion**: http://localhost:9080
   - Username: `admin`
-  - Password: `changeme`
-  - Note: First login requires setting a new password
+  - Password: `Ci-Test-Pass1!` (set via `ADMIN_INITIAL_PASSWORD` in docker-compose.test.yml; Bastillion 6.0.6+ no longer ships a default password)
 
 - **SSH Target**: `ssh-target:2222`
   - Username: `testuser`
@@ -53,10 +52,9 @@ The automated tests cover basic authentication and UI access. For full end-to-en
 
 1. Start the test environment: `docker compose -f ../docker-compose.test.yml up`
 2. Access Bastillion at http://localhost:9080
-3. Login with `admin` / `changeme`
-4. Complete the password change requirement
-5. Navigate to Systems → Add System
-6. Add the SSH target:
+3. Login with `admin` / `Ci-Test-Pass1!`
+4. Navigate to Systems → Add System
+5. Add the SSH target:
    - Display Name: `Test SSH Server`
    - Host: `ssh-target`
    - Port: `2222`

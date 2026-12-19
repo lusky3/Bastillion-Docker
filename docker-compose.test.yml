@@ -9,6 +9,9 @@ services:
       - TLS_ENABLED=false
       - PORT=8080
       - ONE_TIME_PASSWORD=false
+      # Bastillion >= 6.0.6 no longer creates admin/changeme; a fresh install generates a
+      # random password unless this is set. Must match tests/specs/basic.spec.js.
+      - ADMIN_INITIAL_PASSWORD=Ci-Test-Pass1!
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080"]
       interval: 10s
