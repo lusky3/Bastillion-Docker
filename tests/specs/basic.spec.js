@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+// Matches ADMIN_INITIAL_PASSWORD in docker-compose.test.yml
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Ci-Test-Pass1!';
+
 test.describe('Bastillion Basic Functionality', () => {
   test('should load login page', async ({ page }) => {
     await page.goto('/');
@@ -11,7 +14,7 @@ test.describe('Bastillion Basic Functionality', () => {
   test('should login with default credentials', async ({ page }) => {
     await page.goto('/');
     await page.fill('input[name="auth.username"]', 'admin');
-    await page.fill('input[name="auth.password"]', 'changeme');
+    await page.fill('input[name="auth.password"]', ADMIN_PASSWORD);
     await page.click('#login_btn');
     await page.waitForLoadState('networkidle');
     
@@ -23,7 +26,7 @@ test.describe('Bastillion Basic Functionality', () => {
     // Login
     await page.goto('/');
     await page.fill('input[name="auth.username"]', 'admin');
-    await page.fill('input[name="auth.password"]', 'changeme');
+    await page.fill('input[name="auth.password"]', ADMIN_PASSWORD);
     await page.click('#login_btn');
     await page.waitForLoadState('networkidle');
     
@@ -41,7 +44,7 @@ test.describe('Bastillion Basic Functionality', () => {
     // Login
     await page.goto('/');
     await page.fill('input[name="auth.username"]', 'admin');
-    await page.fill('input[name="auth.password"]', 'changeme');
+    await page.fill('input[name="auth.password"]', ADMIN_PASSWORD);
     await page.click('#login_btn');
     await page.waitForLoadState('networkidle');
     
