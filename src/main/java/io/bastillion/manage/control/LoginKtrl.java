@@ -143,10 +143,26 @@ public class LoginKtrl extends BaseKontroller {
                         addError(AUTH_ERROR_EXPIRED_ACCOUNT);
                         return "/login.html";
                     }
-                    case OTP_ENROLLMENT_REQUIRED -> retVal = "redirect:/admin/viewOTP.ktrl";
-                    case SUCCESS -> retVal = "changeme".equals(auth.getPassword())
-                            && Auth.AUTH_BASIC.equals(result.user().getAuthType())
-                            ? "redirect:/admin/userSettings.ktrl?defaultPassword=true" : "redirect:/admin/menu.html";
+                    case OTP_ENROLLMENT_REQUIRED -> {
+                        // With OTP required, enrollment is the only way on: AuthFilter holds
+                        // the session to the enrollment pages until it's done. With it
+                        // optional, the page can be skipped.
+                        if (OTPKtrl.requireOTP) {
+                            AuthUtil.setOtpEnrollmentRequired(getRequest().getSession(), true);
+                        }
+                        retVal = "redirect:/admin/viewOTP.ktrl";
+                    }
+                    case SUCCESS -> retVal = "redirect:/admin/menu.html";
+                }
+                // Checked after the switch, not inside one branch: the check used to live in
+                // SUCCESS only, so a first login that went to OTP enrollment (the default with
+                // oneTimePassword=optional) never saw it. The session flag is what enforces
+                // it - AuthFilter keeps the session on the password page until it's changed;
+                // UserSettingsKtrl.passwordSubmit sends it on to OTP enrollment afterwards.
+                if (AuthUtil.isBootstrapPassword(auth.getPassword())
+                        && Auth.AUTH_BASIC.equals(result.user().getAuthType())) {
+                    AuthUtil.setPasswordChangeRequired(getRequest().getSession(), true);
+                    retVal = "redirect:/admin/userSettings.ktrl?defaultPassword=true";
                 }
                 LoginThrottleUtil.recordSuccess(clientIP);
                 auditLogin(clientIP, "Authentication Success");

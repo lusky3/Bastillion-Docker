@@ -129,6 +129,108 @@ class AuthFilterTest {
     }
 
     @Test
+    void sessionOnTheDefaultPasswordIsSentToThePasswordPageFromAnyOtherPath() throws Exception {
+        givenAuthenticatedSession("token123", 5L);
+        when(session.getAttribute(AuthUtil.TIMEOUT)).thenReturn(timeoutString(10));
+        when(session.getAttribute(AuthUtil.PASSWORD_CHANGE_REQUIRED)).thenReturn(Boolean.TRUE);
+        when(session.getAttribute("_csrf")).thenReturn("TOKEN");
+        when(request.getServletPath()).thenReturn("/manage/viewUsers.ktrl");
+        when(request.getContextPath()).thenReturn("");
+
+        try (MockedStatic<AuthDB> authDB = mockStatic(AuthDB.class)) {
+            authDB.when(() -> AuthDB.isAuthorized(5L, "token123")).thenReturn(Auth.MANAGER);
+
+            filter.doFilter(request, response, filterChain);
+
+            verify(filterChain, never()).doFilter(any(), any());
+            verify(response).sendRedirect("/admin/userSettings.ktrl?defaultPassword=true&_csrf=TOKEN");
+            // held on the password page, not signed out
+            verify(session, never()).invalidate();
+        }
+    }
+
+    @Test
+    void sessionOnTheDefaultPasswordCanReachThePasswordChange() throws Exception {
+        for (String path : new String[]{"/admin/userSettings.ktrl", "/admin/passwordSubmit.ktrl"}) {
+            org.mockito.Mockito.reset(request, response, session, filterChain);
+            givenAuthenticatedSession("token123", 5L);
+            when(session.getAttribute(AuthUtil.TIMEOUT)).thenReturn(timeoutString(10));
+            when(session.getAttribute(AuthUtil.PASSWORD_CHANGE_REQUIRED)).thenReturn(Boolean.TRUE);
+            when(request.getServletPath()).thenReturn(path);
+
+            try (MockedStatic<AuthDB> authDB = mockStatic(AuthDB.class)) {
+                authDB.when(() -> AuthDB.isAuthorized(5L, "token123")).thenReturn(Auth.MANAGER);
+
+                filter.doFilter(request, response, filterChain);
+
+                verify(filterChain).doFilter(request, response);
+                verify(response, never()).sendRedirect(any());
+            }
+        }
+    }
+
+    @Test
+    void sessionThatMustEnrollInOtpIsSentToEnrollmentFromAnyOtherPath() throws Exception {
+        givenAuthenticatedSession("token123", 5L);
+        when(session.getAttribute(AuthUtil.TIMEOUT)).thenReturn(timeoutString(10));
+        // lenient: read after the password-change flag, a different getAttribute argument
+            org.mockito.Mockito.lenient().when(session.getAttribute(AuthUtil.OTP_ENROLLMENT_REQUIRED)).thenReturn(Boolean.TRUE);
+        org.mockito.Mockito.lenient().when(session.getAttribute("_csrf")).thenReturn("TOKEN");
+        when(request.getServletPath()).thenReturn("/admin/menu.html");
+        when(request.getContextPath()).thenReturn("");
+
+        try (MockedStatic<AuthDB> authDB = mockStatic(AuthDB.class)) {
+            authDB.when(() -> AuthDB.isAuthorized(5L, "token123")).thenReturn(Auth.MANAGER);
+
+            filter.doFilter(request, response, filterChain);
+
+            verify(filterChain, never()).doFilter(any(), any());
+            verify(response).sendRedirect("/admin/viewOTP.ktrl?_csrf=TOKEN");
+            verify(session, never()).invalidate();
+        }
+    }
+
+    @Test
+    void sessionThatMustEnrollInOtpCanReachEnrollment() throws Exception {
+        for (String path : new String[]{"/admin/viewOTP.ktrl", "/admin/qrImage.ktrl", "/admin/otpSubmit.ktrl"}) {
+            org.mockito.Mockito.reset(request, response, session, filterChain);
+            givenAuthenticatedSession("token123", 5L);
+            when(session.getAttribute(AuthUtil.TIMEOUT)).thenReturn(timeoutString(10));
+            // lenient: read after the password-change flag, a different getAttribute argument
+            org.mockito.Mockito.lenient().when(session.getAttribute(AuthUtil.OTP_ENROLLMENT_REQUIRED)).thenReturn(Boolean.TRUE);
+            when(request.getServletPath()).thenReturn(path);
+
+            try (MockedStatic<AuthDB> authDB = mockStatic(AuthDB.class)) {
+                authDB.when(() -> AuthDB.isAuthorized(5L, "token123")).thenReturn(Auth.MANAGER);
+
+                filter.doFilter(request, response, filterChain);
+
+                verify(filterChain).doFilter(request, response);
+                verify(response, never()).sendRedirect(any());
+            }
+        }
+    }
+
+    @Test
+    void defaultPasswordIsChangedBeforeOtpEnrollment() throws Exception {
+        givenAuthenticatedSession("token123", 5L);
+        when(session.getAttribute(AuthUtil.TIMEOUT)).thenReturn(timeoutString(10));
+        when(session.getAttribute(AuthUtil.PASSWORD_CHANGE_REQUIRED)).thenReturn(Boolean.TRUE);
+        when(session.getAttribute("_csrf")).thenReturn("TOKEN");
+        when(request.getServletPath()).thenReturn("/admin/viewOTP.ktrl");
+        when(request.getContextPath()).thenReturn("");
+
+        try (MockedStatic<AuthDB> authDB = mockStatic(AuthDB.class)) {
+            authDB.when(() -> AuthDB.isAuthorized(5L, "token123")).thenReturn(Auth.MANAGER);
+
+            filter.doFilter(request, response, filterChain);
+
+            verify(filterChain, never()).doFilter(any(), any());
+            verify(response).sendRedirect("/admin/userSettings.ktrl?defaultPassword=true&_csrf=TOKEN");
+        }
+    }
+
+    @Test
     void expiredSessionRedirectsDespiteAnOtherwiseValidToken() throws Exception {
         givenAuthenticatedSession("token123", 5L);
         when(session.getAttribute(AuthUtil.TIMEOUT)).thenReturn(timeoutString(-10));
