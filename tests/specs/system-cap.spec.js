@@ -26,8 +26,15 @@ test.describe('Managed system cap is lifted', () => {
     ]);
     await page.waitForLoadState('networkidle');
 
+    // The CSRF filter checks GETs too, so direct navigation needs the session
+    // token, which the navigation links carry.
+    const href = await page.locator('a.navbar-brand').getAttribute('href');
+    const csrf = new URL(href, page.url()).searchParams.get('_csrf');
+    expect(csrf).toBeTruthy();
+    const open = (path) => page.goto(`${path}?_csrf=${csrf}`);
+
     // The License section must report the lifted cap, not merely "more than 12".
-    await page.goto('/admin/userSettings.ktrl');
+    await open('/admin/userSettings.ktrl');
     const license = page.locator('.settings-license');
     await expect(license).toContainText(LIFTED_CAP);
     await expect(license).not.toContainText(/Limited to [0-9]+ systems/);
@@ -39,7 +46,7 @@ test.describe('Managed system cap is lifted', () => {
       const name = `cap-${runId}-${i}`;
       names.push(name);
 
-      await page.goto('/manage/viewSystems.ktrl');
+      await open('/manage/viewSystems.ktrl');
       await page.click('button.add_btn');
       const dialog = page.locator('#add_dialog');
       await expect(dialog).toBeVisible();
@@ -56,7 +63,7 @@ test.describe('Managed system cap is lifted', () => {
       await expect(page.locator('body')).not.toContainText('License limit reached');
     }
 
-    await page.goto('/manage/viewSystems.ktrl');
+    await open('/manage/viewSystems.ktrl');
     for (const name of names) {
       await expect(page.locator('tbody').getByText(name, { exact: true })).toHaveCount(1);
     }
