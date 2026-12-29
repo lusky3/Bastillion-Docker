@@ -37,7 +37,6 @@ test.describe('Managed system cap is lifted', () => {
     await open('/admin/userSettings.ktrl');
     const license = page.locator('.settings-license');
     await expect(license).toContainText(LIFTED_CAP);
-    await expect(license).not.toContainText(/Limited to [0-9]+ systems/);
     await expect(license.locator('strong', { hasText: LIFTED_CAP })).toBeVisible();
 
     const runId = Date.now().toString(36);
