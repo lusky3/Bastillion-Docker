@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A manual run must not race the daily one.
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
 jobs:
   # Merge upstream into the fixed `sync-upstream` branch (force-updated every
   # run, so a branch left by an earlier failed run never matters), guard the
@@ -125,12 +130,12 @@ jobs:
 
   notify-failure:
     needs: [sync, test, merge]
-    if: ${{ always() && contains(needs.*.result, 'failure') }}
+    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: Discord notification
-        uses: sarisia/actions-status-discord@v1
+        uses: sarisia/actions-status-discord@6503b7955d5dbd166d3800b17ebdb5e0cb965443 # v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
           status: failure

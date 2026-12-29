@@ -80,8 +80,7 @@ if ! git merge upstream/main --no-ff --no-edit; then
   # edits, README, Dockerfile, ...) are resolved by keeping our side. Anything
   # else is a genuine conflict that needs a human.
   REAL=()
-  while IFS= read -r f; do
-    [[ -z "$f" ]] && continue
+  while IFS= read -r -d '' f; do
     if is_fork_owned "$f"; then
       if git cat-file -e "$FORK_HEAD:$f" 2>/dev/null; then
         git checkout "$FORK_HEAD" -- "$f"
@@ -92,7 +91,7 @@ if ! git merge upstream/main --no-ff --no-edit; then
     else
       REAL+=("$f")
     fi
-  done < <(git diff --name-only --diff-filter=U)
+  done < <(git diff --name-only -z --diff-filter=U)
 
   if [[ "${#REAL[@]}" -gt 0 ]]; then
     git merge --abort
@@ -116,10 +115,9 @@ fi
 
 # Source guard.
 BAD=()
-while IFS= read -r f; do
-  [[ -z "$f" ]] && continue
+while IFS= read -r -d '' f; do
   is_fork_owned "$f" || BAD+=("$f")
-done < <(git diff --name-only upstream/main HEAD)
+done < <(git diff --name-only -z --no-renames upstream/main HEAD)
 if [[ "${#BAD[@]}" -gt 0 ]]; then
   echo "ERROR: source guard failed; these paths differ from upstream/main and are not fork-owned:" >&2
   printf '  %s\n' "${BAD[@]}" >&2

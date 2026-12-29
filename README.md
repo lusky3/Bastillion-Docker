@@ -90,9 +90,10 @@ A daily workflow merges [Loophole-LLC/Bastillion](https://github.com/Loophole-LL
 into a `sync-upstream` branch and opens a pull request. The build and Playwright
 tests, including one that registers more systems than upstream's unlicensed cap
 allows, run on that exact commit, and the PR is merged only if they pass; the
-image is then rebuilt. A merge conflict in application source, a difference from
-upstream outside the fork-owned files, or a test failure leaves the PR open and
-sends a Discord notification.
+image is then rebuilt. If the tests fail, the PR stays open. A merge conflict in
+application source or a difference from upstream outside the fork-owned files
+stops the run before any PR is opened. Every failure sends a Discord
+notification.
 
 ## Image Registries
 
