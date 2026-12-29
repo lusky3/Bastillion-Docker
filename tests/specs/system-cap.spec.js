@@ -28,10 +28,16 @@ test.describe('Managed system cap is lifted', () => {
 
     // The CSRF filter checks GETs too, so direct navigation needs the session
     // token, which the navigation links carry.
-    const href = await page.locator('a.navbar-brand').getAttribute('href');
-    const csrf = new URL(href, page.url()).searchParams.get('_csrf');
-    expect(csrf).toBeTruthy();
-    const open = (path) => page.goto(`${path}?_csrf=${csrf}`);
+    // The token can change between pages, so read it from the page just loaded.
+    const currentCsrf = async () => {
+      const href = await page.locator('a.navbar-brand').getAttribute('href');
+      const token = new URL(href, page.url()).searchParams.get('_csrf');
+      expect(token).toBeTruthy();
+      return token;
+    };
+    const open = async (path) => {
+      await page.goto(`${path}?_csrf=${await currentCsrf()}`);
+    };
 
     // The License section must report the lifted cap, not merely "more than 12".
     await open('/admin/userSettings.ktrl');
