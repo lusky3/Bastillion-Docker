@@ -44,7 +44,7 @@ natively by the application; no config-file templating happens in the container.
 Notable since v5 (upstream changes):
 - Generated SSH keys default to `ed25519` (set `SSH_KEY_TYPE`/`SSH_KEY_LENGTH` to change)
 - SSH agent forwarding support was removed upstream
-- Upstream added a 5-managed-system cap for unlicensed instances; this fork lifts it
+- Upstream added a managed-system cap for unlicensed instances; this fork lifts it
   for noncommercial self-hosting (see [License & Commercial Use](#license--commercial-use))
 
 ## Security
@@ -72,8 +72,8 @@ Bastillion is published by Loophole, LLC under the
 - **Commercial use is a 30-day trial, then requires a paid license** from
   [bastillion.io](https://www.bastillion.io/).
 
-Upstream v5 added a technical cap limiting unlicensed instances to 5 managed
-systems (lifted by a paid `LICENSE_KEY`). **This fork is intended for
+Upstream v5 added a technical cap limiting unlicensed instances to a small number
+of managed systems (lifted by a paid `LICENSE_KEY`). **This fork is intended for
 noncommercial, self-hosted use only, and lifts that cap at build time** — the
 tracked source stays identical to upstream; the change is applied by
 [`patches/lift-system-cap.sh`](patches/lift-system-cap.sh) just before compiling.
@@ -83,6 +83,16 @@ tracked source stays identical to upstream; the change is applied by
 > Bastillion for commercial purposes, obtain a license directly from
 > [bastillion.io](https://www.bastillion.io/) — do not use this image to
 > circumvent upstream's licensing.
+
+## Upstream Sync
+
+A daily workflow merges [Loophole-LLC/Bastillion](https://github.com/Loophole-LLC/Bastillion)
+into a `sync-upstream` branch and opens a pull request. The build and Playwright
+tests, including one that registers more systems than upstream's unlicensed cap
+allows, run on that exact commit, and the PR is merged only if they pass; the
+image is then rebuilt. A merge conflict in application source, a difference from
+upstream outside the fork-owned files, or a test failure leaves the PR open and
+sends a Discord notification.
 
 ## Image Registries
 
