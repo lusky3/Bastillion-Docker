@@ -19,9 +19,12 @@ test.describe('Managed system cap is lifted', () => {
     await page.goto('/');
     await page.fill('input[name="auth.username"]', 'admin');
     await page.fill('input[name="auth.password"]', ADMIN_PASSWORD);
-    await page.click('#login_btn');
+    // Wait for the login redirect to finish; a goto issued earlier would abort it.
+    await Promise.all([
+      page.waitForURL((url) => url.pathname.startsWith('/admin/')),
+      page.click('#login_btn'),
+    ]);
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveURL(/\/admin\//);
 
     // The License section must report the lifted cap, not merely "more than 12".
     await page.goto('/admin/userSettings.ktrl');
