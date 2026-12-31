@@ -16,9 +16,15 @@ LABEL org.opencontainers.image.licenses="Prosperity-3.0.0"
 # DL3008 (pin apt versions) is intentionally ignored: pinned Debian point-releases
 # get garbage-collected from the mirror, which breaks rebuilds — the opposite of
 # the reliability this line is here to provide.
+# apt-get upgrade: the base image lags Ubuntu security updates, so pull fixed
+# versions of already-installed packages (openssl, libc, perl, krb5, ...).
+# /usr/bin/pebble: Go ACME test server shipped in the base image; nothing in this
+# image uses it and its Go stdlib carries open CVEs, so remove it.
 # hadolint ignore=DL3008
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
+    && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 upgrade -y --no-install-recommends \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends openssh-client curl \
+    && rm -f /usr/bin/pebble \
     && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 999 bastillion \
